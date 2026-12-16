@@ -1,37 +1,36 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
+*.pyo
 
-# Virtual Environment
+# Virtual environments
+.venv/
 venv/
-env/
-ENV/
 
-# Database
-*.sqlite
-*.db
-data-dev.sqlite
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
 
-# IDE
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Editor / IDE
 .vscode/
 .idea/
-*.swp
-*.swo
+*.iml
 
-# Environment variables
+# Local databases
+*.sqlite
+*.sqlite3
+data-dev.sqlite
+data-test.sqlite
+
+# Environment files
 .env
-.env.local
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Flask
-instance/
-.pytest_cache/
+.env.*
 
 # Logs
 *.log
+

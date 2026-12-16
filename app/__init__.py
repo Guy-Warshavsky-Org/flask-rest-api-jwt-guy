@@ -1,17 +1,32 @@
 from datetime import timedelta
+import os
+
+from dotenv import load_dotenv
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
+from flask_migrate import Migrate
+
 from config import config
+
+load_dotenv()
 
 db = SQLAlchemy()
 jwt = JWTManager()
+migrate = Migrate()
 
 # In-memory token blacklist (for revocation)
 jwt_token_blacklist = set()
 
-def create_app(config_name='default'):
+
+def create_app(config_name: str | None = None):
     app = Flask(__name__)
+
+    # Resolve configuration: explicit argument wins, then APP_ENV/FLASK_ENV, then default.
+    if config_name is None:
+        env_name = os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "default"
+        config_name = env_name if env_name in config else "default"
+
     app.config.from_object(config[config_name])
     app.config['JWT_SECRET_KEY'] = app.config['SECRET_KEY']
     app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(minutes=15)
@@ -19,16 +34,13 @@ def create_app(config_name='default'):
 
     db.init_app(app)
     jwt.init_app(app)
+    migrate.init_app(app, db)
 
     # JWT callbacks for blacklist
     @jwt.token_in_blocklist_loader
     def check_if_token_revoked(jwt_header, jwt_payload):
         jti = jwt_payload['jti']
         return jti in jwt_token_blacklist
-
-    from .models import create_db  # Import here to avoid circular
-    with app.app_context():
-        create_db()
 
     # Register blueprints
     from .resources.users import users_bp
