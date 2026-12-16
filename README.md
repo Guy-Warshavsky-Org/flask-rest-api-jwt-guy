@@ -53,7 +53,7 @@ flask_api/
    cd flask-rest-api-jwt
    ```
 
-2. **Create virtual environment**
+2. **Create virtual environment (Python 3.12)**
    ```bash
    python -m venv venv
    ```
@@ -62,12 +62,25 @@ flask_api/
    - Windows: `.\venv\Scripts\activate`
    - Mac/Linux: `source venv/bin/activate`
 
-4. **Install dependencies**
+4. **Install dependencies (app + dev tools)**
    ```bash
    pip install -r requirements.txt
    ```
 
 5. **Run the application**
+
+   Recommended (uses the application factory directly):
+   ```bash
+   export APP_ENV=development  # or set in your shell profile
+   flask --app app:create_app run
+   ```
+
+   Or, after `pip install -r requirements.txt`, you can use the console script:
+   ```bash
+   flask-jwt-api run
+   ```
+
+   You can still use the legacy entry point, which now delegates to the same factory:
    ```bash
    python run.py
    ```
@@ -207,6 +220,22 @@ Content-Type: application/json
 
 ## Testing
 
+### Automated tests (pytest)
+
+This repository includes a pytest-based test suite that exercises:
+
+- JWT authentication flows (login, logout, refresh, protected endpoints)
+- Authorization rules (users cannot access other users' resources)
+- Model and schema behavior (password hashing, cascade deletes)
+- End-to-end CRUD flows and the `/health/` endpoint
+
+To run the tests locally:
+
+```bash
+export APP_ENV=testing  # optional, the tests default to TestingConfig
+pytest
+```
+
 ### Using Insomnia/Postman
 
 For **detailed step-by-step testing instructions**, see:
@@ -251,6 +280,17 @@ These guides include:
 - `id`: Integer (Primary Key)
 - `name`: String
 - `store_id`: Integer (Foreign Key)
+
+### Database migrations
+
+Schema changes are managed with **Flask-Migrate** on top of SQLAlchemy.
+After installing dependencies you can create and apply migrations with:
+
+```bash
+flask db init        # once, to create the migrations/ directory
+flask db migrate -m "initial schema"
+flask db upgrade
+```
 
 ## Configuration
 
